@@ -49,3 +49,7 @@ tmp/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Local-only test data and provisioning utility
+/backend/data/xapi_edu/raw/
+/backend/scripts/provision_test_tenant.py
