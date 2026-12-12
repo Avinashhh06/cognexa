@@ -69,3 +69,52 @@ def test_deterministic_and_agent_wrapper():
 
 def test_no_topics_note():
     assert any("not topic-specific" in a for a in plan_week(build_report(snap(**AT_RISK))).assumptions)
+
+
+def test_mid_mastery_topic_gets_routine_review_without_targeted_practice_or_duplication():
+    from app.adaptive_learning.schemas import Recommendation
+
+    prog = track_progress("demo-a", ev("demo-a", "dl-intro", [0.65, 0.875, 0.7625]))
+    report = build_report(snap(**STRONG), progress=prog)
+    report.recommendations = [
+        Recommendation(code="GAP_REVIEW", priority=1, title="Review", action="Practice weak topic.", rationale="test", evidence=[]),
+        Recommendation(code="STEADY_PROGRESS", priority=2, title="Steady", action="Reinforce developing topic.", rationale="test", evidence=[]),
+        Recommendation(code="DIAGNOSTIC_FIRST", priority=3, title="Diag", action="Run diagnostic.", rationale="test", evidence=[]),
+    ]
+    p = plan_week(report, ["dl-intro", "activation-fn"], available_days=["Mon", "Wed", "Fri"], weekly_minutes_budget=360)
+    act_pairs = kinds(p)
+    assert ("routine_review", "dl-intro") in act_pairs
+    assert ("targeted_practice", "dl-intro") not in act_pairs
+    assert ("extension_task", "dl-intro") not in act_pairs
+    assert ("diagnostic", "activation-fn") in act_pairs
+    scheduled_ids = [tid for _, tid in act_pairs if tid is not None]
+    assert len(scheduled_ids) == len(set(scheduled_ids))
+
+
+def test_mastery_thresholds_route_weak_mid_strong_without_fallback_duplication():
+    from app.adaptive_learning.schemas import Recommendation
+
+    prog = (
+        track_progress("demo-a", ev("demo-a", "weak-t", [0.3, 0.35, 0.4]))
+        + track_progress("demo-a", ev("demo-a", "mid-t", [0.7625, 0.7625, 0.7625]))
+        + track_progress("demo-a", ev("demo-a", "strong-t", [0.9, 0.92, 0.95]))
+    )
+    report = build_report(snap(**STRONG), progress=prog)
+    p = plan_week(report, ["weak-t", "mid-t", "strong-t"], available_days=["Mon", "Wed", "Fri"], weekly_minutes_budget=360)
+    act_pairs = kinds(p)
+    assert ("targeted_practice", "weak-t") in act_pairs
+    assert ("routine_review", "mid-t") in act_pairs
+    assert ("extension_task", "strong-t") in act_pairs
+    scheduled_ids = [tid for _, tid in act_pairs if tid is not None]
+    assert len(scheduled_ids) == len(set(scheduled_ids))
+
+    # When no weak or strong topic exists, neither targeted_practice nor extension_task falls back to mid-mastery
+    mid_only = track_progress("demo-a", ev("demo-a", "mid-only", [0.7625, 0.7625, 0.7625]))
+    r_mid = build_report(snap(**STRONG), progress=mid_only)
+    r_mid.recommendations = [
+        Recommendation(code="GAP_REVIEW", priority=1, title="Review", action="Practice weak topic.", rationale="test", evidence=[]),
+        Recommendation(code="CHALLENGE_EXTENSION", priority=2, title="Extend", action="Extend strong topic.", rationale="test", evidence=[]),
+        Recommendation(code="STEADY_PROGRESS", priority=3, title="Steady", action="Reinforce developing topic.", rationale="test", evidence=[]),
+    ]
+    p_mid = plan_week(r_mid, ["mid-only"], available_days=["Mon", "Wed", "Fri"], weekly_minutes_budget=180)
+    assert kinds(p_mid) == [("routine_review", "mid-only")]

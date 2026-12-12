@@ -19,8 +19,11 @@ from app.models import (
     LearnerProfile,
     Prerequisite,
     StudyItemStatus,
+    StudyPlan,
+    StudyPlanItem,
     Submission,
     Topic,
+    User,
 )
 from app.services.study_plans import StudyPlanService, next_weekday_date
 from tests.conftest import auth, make_user
@@ -212,3 +215,90 @@ def test_assignment_topic_linkage_persists_topic_id(client, teacher_h):
     )
     assert r.status_code == 201, r.text
     assert r.json()["topic_id"] == tid
+
+
+def test_completed_diagnostic_topics_matches_combined_activity_labels_without_false_positives(client, db, teacher_h, student_h):
+    cur = _seed_curriculum(db, teacher_h, client, status="approved")
+    topics = cur["chapters"][0]["topics"][:5]
+    t_plain, t_end, t_start, t_mid, t_false = [uuid.UUID(t["id"]) for t in topics]
+
+    me = client.get("/api/v1/auth/me", headers=student_h).json()
+    student = db.get(User, uuid.UUID(me["id"]))
+    assert student is not None
+
+    plan = StudyPlan(learner_id=student.id, curriculum_id=uuid.UUID(cur["id"]), is_active=True)
+    db.add(plan)
+    db.flush()
+
+    items = [
+        ("Mon: Topic A (diagnostic)", t_plain),
+        ("Tue: Topic B (read_resource, diagnostic)", t_end),
+        ("Wed: Topic C (diagnostic, read_resource)", t_start),
+        ("Thu: Topic D (read_resource, diagnostic, practice)", t_mid),
+        ("Fri: Diagnostic Reasoning (read_resource)", t_false),
+    ]
+    for pos, (title, tid) in enumerate(items, start=1):
+        db.add(
+            StudyPlanItem(
+                plan_id=plan.id,
+                topic_id=tid,
+                position=pos,
+                title=title,
+                scheduled_for=date(2026, 12, 14),
+                estimated_minutes=30,
+                status=StudyItemStatus.DONE.value,
+            )
+        )
+    db.commit()
+
+    completed = StudyPlanService._completed_diagnostic_topics(db, student)
+    assert completed == {str(t_plain), str(t_end), str(t_start), str(t_mid)}
+    assert str(t_false) not in completed
+
+
+def test_regeneration_excludes_completed_combined_diagnostic_topics(client, db, teacher_h, student_h):
+    cur = _seed_curriculum(db, teacher_h, client, status="approved")
+    topics = cur["chapters"][0]["topics"][:4]
+    t_plain, t_end, t_start, t_false = [uuid.UUID(t["id"]) for t in topics]
+
+    me = client.get("/api/v1/auth/me", headers=student_h).json()
+    student = db.get(User, uuid.UUID(me["id"]))
+    assert student is not None
+
+    plan = StudyPlan(learner_id=student.id, curriculum_id=uuid.UUID(cur["id"]), is_active=True)
+    db.add(plan)
+    db.flush()
+
+    for pos, (title, tid) in enumerate(
+        [
+            ("Mon: Time Management (read_resource, diagnostic)", t_end),
+            ("Wed: Non-Verbal Communication (diagnostic)", t_plain),
+            ("Fri: Team Roles (diagnostic, read_resource)", t_start),
+            ("Sat: Diagnostic Reasoning (read_resource)", t_false),
+        ],
+        start=1,
+    ):
+        db.add(
+            StudyPlanItem(
+                plan_id=plan.id,
+                topic_id=tid,
+                position=pos,
+                title=title,
+                scheduled_for=date(2026, 12, 14),
+                estimated_minutes=30,
+                status=StudyItemStatus.DONE.value,
+            )
+        )
+    db.commit()
+
+    regen = client.post(
+        "/api/v1/study-plans/generate",
+        json={"available_hours_per_week": 6, "preferred_days": ["Mon", "Wed", "Fri"]},
+        headers=student_h,
+    )
+    assert regen.status_code == 201, regen.text
+    done_diag_ids = {str(t_plain), str(t_end), str(t_start)}
+    for it in regen.json()["items"]:
+        if it["topic_id"] in done_diag_ids:
+            assert "diagnostic" not in it["title"]
+    assert any(it["topic_id"] == str(t_false) and "diagnostic" in it["title"] for it in regen.json()["items"])

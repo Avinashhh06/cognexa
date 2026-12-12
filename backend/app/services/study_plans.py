@@ -159,7 +159,12 @@ class StudyPlanService:
                 StudyPlan.learner_id == user.id,
                 StudyPlanItem.status == StudyItemStatus.DONE.value,
                 StudyPlanItem.topic_id.isnot(None),
-                StudyPlanItem.title.ilike("%(diagnostic%"),
+                or_(
+                    StudyPlanItem.title.ilike("%(diagnostic)"),
+                    StudyPlanItem.title.ilike("%(diagnostic, %"),
+                    StudyPlanItem.title.ilike("%, diagnostic)"),
+                    StudyPlanItem.title.ilike("%, diagnostic, %"),
+                ),
             )
         ).all()
         return {str(tid) for tid in rows if tid is not None}

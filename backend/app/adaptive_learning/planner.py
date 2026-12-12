@@ -52,6 +52,7 @@ def plan_week(
 
     scoped = set(pl["topic_scoped_kinds"])
     queue: list[PlannedActivity] = []
+    queued_topics: set[str] = set()
     for rec in sorted(report.recommendations, key=lambda r: (r.priority, r.code)):
         kind = pl["activity_for_code"].get(rec.code)
         if kind is None:
@@ -60,11 +61,17 @@ def plan_week(
             if kind == "diagnostic":
                 targets = unassessed_for_diag if unassessed_for_diag else ([] if unassessed else [None])
             elif kind == "targeted_practice":
-                targets = (weak_assessed or ([assessed[0]] if assessed else [])) if weekly_minutes_budget is not None else ([assessed[0]] if assessed else [None])
+                targets = weak_assessed if assessed else ([] if weekly_minutes_budget is not None else [None])
             elif kind == "extension_task":
-                targets = (strong_assessed or ([assessed[-1]] if assessed else [])) if weekly_minutes_budget is not None else ([assessed[-1]] if assessed else [None])
+                targets = strong_assessed if assessed else ([] if weekly_minutes_budget is not None else [None])
             elif kind == "routine_review":
-                targets = (mid_assessed or assessed or [t for t in unassessed if t in done_diag]) or [None]
+                unscheduled_assessed = [t for t in assessed if t not in queued_topics]
+                targets = (
+                    mid_assessed
+                    or unscheduled_assessed
+                    or [t for t in unassessed if t in done_diag]
+                    or ([] if (assessed or unassessed) else [None])
+                )
             else:
                 targets = (assessed + unassessed) or [None]
             if weekly_minutes_budget is None and kind not in ("diagnostic", "routine_review", "interactive_practice"):
@@ -72,7 +79,11 @@ def plan_week(
         else:
             targets = [None]
         for t in targets:
+            if t is not None and t in queued_topics:
+                continue
             queue.append(PlannedActivity(kind=kind, topic_id=t, description=rec.action, source_code=rec.code))
+            if t is not None:
+                queued_topics.add(t)
 
     # Ensure assessed topics with mid/high mastery and genuinely unassessed topics are represented when budget allows
     if weekly_minutes_budget is not None:
