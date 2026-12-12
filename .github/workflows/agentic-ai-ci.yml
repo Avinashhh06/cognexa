@@ -1,0 +1,29 @@
+name: agentic-ai-ci
+on:
+  push:
+    branches: [feature/agentic-ai]
+    paths: ["backend/**", ".github/workflows/agentic-ai-ci.yml"]
+  pull_request:
+    paths: ["backend/**", ".github/workflows/agentic-ai-ci.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      DEEPEVAL_TELEMETRY_OPT_OUT: "YES"
+      OTEL_SDK_DISABLED: "true"
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest tests -q
+      - name: Evaluation is reproducible (artifacts must not drift)
+        run: |
+          python scripts/build_reference.py && python scripts/validate_rules.py && python scripts/run_model_eval.py
+          git diff --exit-code -- ../docs/adaptive_learning/eval/model_evaluation.json ../docs/adaptive_learning/eval/rule_validation.json

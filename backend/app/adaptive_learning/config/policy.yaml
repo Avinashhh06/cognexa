@@ -1,0 +1,48 @@
+# Adaptive policy. Every number here is a documented, tunable policy choice -- NOT a learned fact.
+version: "policy-1.0"
+reference_cohort: "xapi-edu-data-v1"
+engagement:
+  weights: {raised_hands: 1.0, visited_resources: 1.0, announcements_viewed: 1.0, discussion_participation: 1.0}
+  level_cutoffs: {low_below: 33.3, high_from: 66.7}      # composite percentile within reference cohort
+  pattern:
+    high_pct: 60      # indicator counted "high" at/above this percentile
+    low_pct: 30       # indicator counted "low" at/below this percentile
+risk:
+  weights:
+    absence_above_7: 0.35
+    low_engagement_composite: 0.25
+    low_resource_visits: 0.15
+    low_participation: 0.15
+    low_announcement_views: 0.10
+  low_composite_pct: 30
+  low_indicator_pct: 25
+  level_cutoffs: {elevated_from: 0.30, high_from: 0.55}
+  model_high_risk_prob_L: 0.50   # model P(L) at/above this adds a note (never changes rule score)
+pace:
+  supported:   {multiplier: 0.75, sessions_per_week: 4}
+  standard:    {multiplier: 1.00, sessions_per_week: 3}
+  accelerated: {multiplier: 1.25, sessions_per_week: 3}
+  accelerate_requires: {composite_pct_min: 66.7, risk_level: low, topic_mastery_min: 0.85, min_evidence: 3}
+mastery:
+  min_attempts_established: 5
+  min_attempts_developing: 3
+  recency_half_life_days: 21
+  thresholds: {extension_from: 0.85, foundational_below: 0.55}
+  trend_min_attempts: 4
+  trend_slope_abs: 0.03     # change in score_fraction per attempt treated as non-stable
+planner:
+  session_minutes: {supported: 25, standard: 35, accelerated: 45}
+  min_session_minutes: {supported: 20, standard: 25, accelerated: 30}
+  max_session_minutes: {supported: 60, standard: 90, accelerated: 120}
+  minutes_per_activity: 25
+  max_activities_per_session: 3
+  # recommendation code -> activity kind. Codes not listed produce no study activity (e.g. reminders).
+  activity_for_code:
+    DIAGNOSTIC_FIRST: diagnostic
+    GAP_REVIEW: targeted_practice
+    ATTENDANCE_RECOVERY: catch_up
+    RESOURCE_ACTIVATION: read_resource
+    ACTIVE_PARTICIPATION: interactive_practice
+    CHALLENGE_EXTENSION: extension_task
+    STEADY_PROGRESS: routine_review
+  topic_scoped_kinds: [diagnostic, targeted_practice, extension_task, routine_review, interactive_practice]

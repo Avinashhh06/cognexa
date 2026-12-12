@@ -1,0 +1,52 @@
+# Rule catalogue. Conditions are evaluated against deterministic metrics (see engine._metrics).
+# Text here is a template for the *action*; the engine fills evidence from the learner's actual numbers.
+# ops: lt le gt ge eq in
+rules:
+  - code: ATTENDANCE_RECOVERY
+    priority: 1
+    when: [{metric: absence_band, op: eq, value: "Above-7"}]
+    title: "Recover missed class time"
+    action: "Schedule a short catch-up plan for sessions missed and agree an attendance target with the learner/educator."
+    rationale: "Absence above 7 days was the strongest single signal separating performance bands in the reference cohort."
+  - code: RESOURCE_ACTIVATION
+    priority: 2
+    when: [{metric: pct_visited_resources, op: le, value: 25}]
+    title: "Start with core course resources"
+    action: "Assign 2-3 short curated resources per week and track whether they are opened."
+    rationale: "Resource visits are in the bottom quartile of the reference cohort."
+  - code: ACTIVE_PARTICIPATION
+    priority: 3
+    when: [{metric: pattern, op: eq, value: "passive_consumer"}]
+    title: "Move from reading to doing"
+    action: "Add low-stakes interactive prompts (questions, short quizzes) after resources so participation can be observed."
+    rationale: "Resource use is high but hand-raising and discussion are low."
+  - code: COMMUNICATION_NUDGE
+    priority: 4
+    when: [{metric: pct_announcements_viewed, op: le, value: 25}]
+    title: "Improve follow-up on announcements"
+    action: "Send concise reminders for deadlines and expectations through the learner's preferred channel."
+    rationale: "Announcement views are in the bottom quartile of the reference cohort."
+  - code: DIAGNOSTIC_FIRST
+    priority: 2
+    when: [{metric: has_topic_evidence, op: eq, value: false}]
+    title: "Run a short diagnostic"
+    action: "Give a diagnostic assessment on the target topics before choosing difficulty; engagement alone cannot show topic mastery."
+    rationale: "No COGNEXA assessment evidence exists yet for this learner."
+  - code: CHALLENGE_EXTENSION
+    priority: 5
+    when: [{metric: has_topic_evidence, op: eq, value: true}, {metric: max_mastery, op: ge, value: 0.85}, {metric: risk_level, op: eq, value: "low"}]
+    title: "Offer extension material"
+    action: "Offer extension tasks on topics where assessed mastery is high."
+    rationale: "Assessment evidence shows strong results on at least one topic and risk is low."
+  - code: GAP_REVIEW
+    priority: 1
+    when: [{metric: has_topic_evidence, op: eq, value: true}, {metric: weakest_topic_mastery, op: lt, value: 0.55}]
+    title: "Review weakest assessed topic"
+    action: "Schedule targeted practice on the lowest-mastery topic and re-assess."
+    rationale: "Assessment evidence shows mastery below the foundational threshold."
+  - code: STEADY_PROGRESS
+    priority: 9
+    when: [{metric: risk_level, op: eq, value: "low"}, {metric: engagement_level, op: in, value: ["moderate", "high"]}]
+    title: "Maintain current routine"
+    action: "Keep the current pace; review progress after the next assessment."
+    rationale: "Engagement is moderate-to-high and no risk flags fired."

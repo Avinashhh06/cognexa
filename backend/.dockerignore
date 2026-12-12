@@ -1,0 +1,36 @@
+# --- Git ---
+.git
+.gitignore
+
+# --- Environment & Secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Python Virtual Environments & Caches ---
+.venv
+venv
+__pycache__
+**/__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+
+# --- Tests & Local Runtime Data ---
+tests
+data/uploads
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs
+tmp
+
+# --- IDE & OS ---
+.idea
+.vscode
+.DS_Store
+Thumbs.db

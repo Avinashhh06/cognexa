@@ -1,0 +1,23 @@
+{
+ "feature_set": "engagement_absence_context",
+ "columns": [
+  "raised_hands",
+  "visited_resources",
+  "announcements_viewed",
+  "discussion_participation",
+  "absence_band",
+  "stage",
+  "course",
+  "semester"
+ ],
+ "model": "logreg",
+ "target_order": [
+  "L",
+  "M",
+  "H"
+ ],
+ "trained_rows": 382,
+ "seed": 42,
+ "sklearn": "1.9.1",
+ "warning": "Predicts the xAPI 'Class' band (L/M/H overall grade) from engagement/absence. NOT topic mastery."
+}

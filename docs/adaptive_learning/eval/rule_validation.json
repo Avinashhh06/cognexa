@@ -1,0 +1,48 @@
+{
+ "n": 478,
+ "auc_low_band_vs_rest": 0.957,
+ "level_by_band_pct": {
+  "elevated": {
+   "L": 28.0,
+   "M": 35.5,
+   "H": 4.2
+  },
+  "high": {
+   "L": 69.6,
+   "M": 5.2,
+   "H": 0.0
+  },
+  "low": {
+   "L": 2.4,
+   "M": 59.2,
+   "H": 95.8
+  }
+ },
+ "level_counts": {
+  "low": 264,
+  "elevated": 116,
+  "high": 98
+ },
+ "pace_counts": {
+  "standard": 264,
+  "supported": 214
+ },
+ "level_by_band_counts": {
+  "elevated": {
+   "L": 35,
+   "M": 75,
+   "H": 6
+  },
+  "high": {
+   "L": 87,
+   "M": 11,
+   "H": 0
+  },
+  "low": {
+   "L": 3,
+   "M": 125,
+   "H": 136
+  }
+ },
+ "caveat": "in-sample; policy weights set by hand, not fitted; cohort is a single school"
+}

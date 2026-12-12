@@ -1,0 +1,392 @@
+{
+  "cleaning": {
+    "rows_in": 480,
+    "missing_cells": 0,
+    "duplicates_found": 2,
+    "rows_out": 480
+  },
+  "shape_raw": [
+    480,
+    17
+  ],
+  "dtypes": {
+    "gender": "str",
+    "NationalITy": "str",
+    "PlaceofBirth": "str",
+    "StageID": "str",
+    "GradeID": "str",
+    "SectionID": "str",
+    "Topic": "str",
+    "Semester": "str",
+    "Relation": "str",
+    "raisedhands": "int64",
+    "VisITedResources": "int64",
+    "AnnouncementsView": "int64",
+    "Discussion": "int64",
+    "ParentAnsweringSurvey": "str",
+    "ParentschoolSatisfaction": "str",
+    "StudentAbsenceDays": "str",
+    "Class": "str"
+  },
+  "target": {
+    "L": 127,
+    "M": 211,
+    "H": 142
+  },
+  "target_pct": {
+    "L": 26.5,
+    "M": 44.0,
+    "H": 29.6
+  },
+  "numeric_describe": {
+    "raised_hands": {
+      "count": 480.0,
+      "mean": 46.78,
+      "std": 30.78,
+      "min": 0.0,
+      "25%": 15.75,
+      "50%": 50.0,
+      "75%": 75.0,
+      "max": 100.0
+    },
+    "visited_resources": {
+      "count": 480.0,
+      "mean": 54.8,
+      "std": 33.08,
+      "min": 0.0,
+      "25%": 20.0,
+      "50%": 65.0,
+      "75%": 84.0,
+      "max": 99.0
+    },
+    "announcements_viewed": {
+      "count": 480.0,
+      "mean": 37.92,
+      "std": 26.61,
+      "min": 0.0,
+      "25%": 14.0,
+      "50%": 33.0,
+      "75%": 58.0,
+      "max": 98.0
+    },
+    "discussion_participation": {
+      "count": 480.0,
+      "mean": 43.28,
+      "std": 27.64,
+      "min": 1.0,
+      "25%": 20.0,
+      "50%": 39.0,
+      "75%": 70.0,
+      "max": 99.0
+    }
+  },
+  "cardinality": {
+    "gender": 2,
+    "nationality": 14,
+    "place_of_birth": 14,
+    "stage": 3,
+    "grade": 10,
+    "section": 3,
+    "course": 12,
+    "semester": 2,
+    "parent_relation": 2,
+    "parent_answered_survey": 2,
+    "parent_school_satisfaction": 2,
+    "absence_band": 2
+  },
+  "iqr_outliers": {
+    "raised_hands": 0,
+    "visited_resources": 0,
+    "announcements_viewed": 0,
+    "discussion_participation": 0
+  },
+  "zeros": {
+    "raised_hands": 9,
+    "visited_resources": 7,
+    "announcements_viewed": 10,
+    "discussion_participation": 0
+  },
+  "class_means": {
+    "L": {
+      "raised_hands": 16.9,
+      "visited_resources": 18.3,
+      "announcements_viewed": 15.6,
+      "discussion_participation": 30.8
+    },
+    "M": {
+      "raised_hands": 48.9,
+      "visited_resources": 60.6,
+      "announcements_viewed": 41.0,
+      "discussion_participation": 43.8
+    },
+    "H": {
+      "raised_hands": 70.3,
+      "visited_resources": 78.7,
+      "announcements_viewed": 53.4,
+      "discussion_participation": 53.7
+    }
+  },
+  "kruskal": {
+    "raised_hands": {
+      "H": 207.8,
+      "p": 7.439635738339133e-46
+    },
+    "visited_resources": {
+      "H": 222.1,
+      "p": 5.902661234246722e-49
+    },
+    "announcements_viewed": {
+      "H": 154.8,
+      "p": 2.3739529794208974e-34
+    },
+    "discussion_participation": {
+      "H": 49.6,
+      "p": 1.655644095512004e-11
+    }
+  },
+  "cramers_v": {
+    "gender": 0.263,
+    "nationality": 0.277,
+    "place_of_birth": 0.28,
+    "stage": 0.086,
+    "grade": 0.174,
+    "section": 0.068,
+    "course": 0.217,
+    "semester": 0.128,
+    "parent_relation": 0.412,
+    "parent_answered_survey": 0.446,
+    "parent_school_satisfaction": 0.378,
+    "absence_band": 0.685
+  },
+  "class_by_absence": {
+    "Above-7": {
+      "L": 60.7,
+      "M": 37.2,
+      "H": 2.1
+    },
+    "Under-7": {
+      "L": 3.8,
+      "M": 48.4,
+      "H": 47.8
+    }
+  },
+  "class_by_gender": {
+    "F": {
+      "L": 13.7,
+      "M": 43.4,
+      "H": 42.9
+    },
+    "M": {
+      "L": 33.8,
+      "M": 44.3,
+      "H": 22.0
+    }
+  },
+  "class_by_stage": {
+    "HighSchool": {
+      "L": 24.2,
+      "M": 42.4,
+      "H": 33.3
+    },
+    "MiddleSchool": {
+      "L": 21.8,
+      "M": 47.6,
+      "H": 30.6
+    },
+    "lowerlevel": {
+      "L": 32.7,
+      "M": 39.7,
+      "H": 27.6
+    }
+  },
+  "class_by_course": {
+    "Arabic": {
+      "L": 28.8,
+      "M": 39.0,
+      "H": 32.2
+    },
+    "Biology": {
+      "L": 13.3,
+      "M": 33.3,
+      "H": 53.3
+    },
+    "Chemistry": {
+      "L": 33.3,
+      "M": 25.0,
+      "H": 41.7
+    },
+    "English": {
+      "L": 22.2,
+      "M": 40.0,
+      "H": 37.8
+    },
+    "French": {
+      "L": 24.6,
+      "M": 44.6,
+      "H": 30.8
+    },
+    "Geology": {
+      "L": 0.0,
+      "M": 75.0,
+      "H": 25.0
+    },
+    "History": {
+      "L": 15.8,
+      "M": 63.2,
+      "H": 21.1
+    },
+    "IT": {
+      "L": 40.0,
+      "M": 44.2,
+      "H": 15.8
+    },
+    "Math": {
+      "L": 33.3,
+      "M": 38.1,
+      "H": 28.6
+    },
+    "Quran": {
+      "L": 27.3,
+      "M": 36.4,
+      "H": 36.4
+    },
+    "Science": {
+      "L": 19.6,
+      "M": 49.0,
+      "H": 31.4
+    },
+    "Spanish": {
+      "L": 32.0,
+      "M": 48.0,
+      "H": 20.0
+    }
+  },
+  "course_counts": {
+    "IT": 95,
+    "French": 65,
+    "Arabic": 59,
+    "Science": 51,
+    "English": 45,
+    "Biology": 30,
+    "Spanish": 25,
+    "Chemistry": 24,
+    "Geology": 24,
+    "Quran": 22,
+    "Math": 21,
+    "History": 19
+  },
+  "class_by_parent_survey": {
+    "No": {
+      "L": 47.1,
+      "M": 39.5,
+      "H": 13.3
+    },
+    "Yes": {
+      "L": 10.4,
+      "M": 47.4,
+      "H": 42.2
+    }
+  },
+  "nationality_top": {
+    "Kuwait": 179,
+    "Jordan": 172,
+    "Palestine": 28,
+    "Iraq": 22,
+    "Lebanon": 17
+  },
+  "nationality_eq_birthplace_pct": 88.5,
+  "stage_grade_crosstab": {
+    "G-02": {
+      "HighSchool": 0,
+      "MiddleSchool": 0,
+      "lowerlevel": 147
+    },
+    "G-04": {
+      "HighSchool": 0,
+      "MiddleSchool": 0,
+      "lowerlevel": 48
+    },
+    "G-05": {
+      "HighSchool": 0,
+      "MiddleSchool": 0,
+      "lowerlevel": 3
+    },
+    "G-06": {
+      "HighSchool": 0,
+      "MiddleSchool": 32,
+      "lowerlevel": 0
+    },
+    "G-07": {
+      "HighSchool": 0,
+      "MiddleSchool": 100,
+      "lowerlevel": 1
+    },
+    "G-08": {
+      "HighSchool": 0,
+      "MiddleSchool": 116,
+      "lowerlevel": 0
+    },
+    "G-09": {
+      "HighSchool": 5,
+      "MiddleSchool": 0,
+      "lowerlevel": 0
+    },
+    "G-10": {
+      "HighSchool": 4,
+      "MiddleSchool": 0,
+      "lowerlevel": 0
+    },
+    "G-11": {
+      "HighSchool": 13,
+      "MiddleSchool": 0,
+      "lowerlevel": 0
+    },
+    "G-12": {
+      "HighSchool": 11,
+      "MiddleSchool": 0,
+      "lowerlevel": 0
+    }
+  },
+  "spearman": {
+    "raised_hands": {
+      "raised_hands": 1.0,
+      "visited_resources": 0.66,
+      "announcements_viewed": 0.65,
+      "discussion_participation": 0.34
+    },
+    "visited_resources": {
+      "raised_hands": 0.66,
+      "visited_resources": 1.0,
+      "announcements_viewed": 0.57,
+      "discussion_participation": 0.21
+    },
+    "announcements_viewed": {
+      "raised_hands": 0.65,
+      "visited_resources": 0.57,
+      "announcements_viewed": 1.0,
+      "discussion_participation": 0.4
+    },
+    "discussion_participation": {
+      "raised_hands": 0.34,
+      "visited_resources": 0.21,
+      "announcements_viewed": 0.4,
+      "discussion_participation": 1.0
+    }
+  },
+  "spearman_vs_ordinal_target": {
+    "raised_hands": 0.649,
+    "visited_resources": 0.664,
+    "announcements_viewed": 0.546,
+    "discussion_participation": 0.318
+  },
+  "absence_Above7_H_count": 4,
+  "absence_Above7_n": 191,
+  "courses_n_lt_30": [
+    "Spanish",
+    "Chemistry",
+    "Geology",
+    "Quran",
+    "Math",
+    "History"
+  ]
+}

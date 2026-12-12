@@ -1,0 +1,51 @@
+# --- Environment & Secrets ---
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+
+# --- Python ---
+.venv/
+venv/
+env/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+**/.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# --- Node / Frontend ---
+node_modules/
+**/node_modules/
+frontend/dist/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# --- Local Databases, Uploads & Runtime Data ---
+*.db
+*.sqlite
+*.sqlite3
+backend/data/uploads/
+data/uploads/
+*.log
+logs/
+tmp/
+
+# --- IDE & OS ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,88 @@
+name: cognexa
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cognexa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cognexa}
+      POSTGRES_DB: cognexa
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cognexa -d cognexa"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    volumes: [qdrantdata:/qdrant/storage]
+    ports: ["6333:6333"]
+
+  migrate:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    command: ["alembic", "upgrade", "head"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://cognexa:${POSTGRES_PASSWORD:-cognexa}@postgres:5432/cognexa
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  backend:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://cognexa:${POSTGRES_PASSWORD:-cognexa}@postgres:5432/cognexa
+      REDIS_URL: redis://redis:6379/0
+      QDRANT_URL: ${QDRANT_CLOUD_URL:-http://qdrant:6333}
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      UPLOAD_DIR: /data/uploads
+    volumes: [uploadsdata:/data/uploads]
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  celery_worker:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    command: ["celery", "-A", "app.celery_app:celery_app", "worker", "--loglevel=info"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://cognexa:${POSTGRES_PASSWORD:-cognexa}@postgres:5432/cognexa
+      REDIS_URL: redis://redis:6379/0
+      QDRANT_URL: ${QDRANT_CLOUD_URL:-http://qdrant:6333}
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      UPLOAD_DIR: /data/uploads
+    volumes: [uploadsdata:/data/uploads]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+
+  frontend:
+    build: {context: ./frontend, dockerfile: Dockerfile}
+    ports: ["5173:80"]
+    depends_on:
+      backend: {condition: service_healthy}
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  qdrantdata: {}
+  uploadsdata: {}

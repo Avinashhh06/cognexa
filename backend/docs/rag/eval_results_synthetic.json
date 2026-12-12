@@ -1,0 +1,58 @@
+{
+  "synthetic": true,
+  "embedder": "hashing-bow-offline (not semantic)",
+  "results": [
+    {
+      "mode": "dense",
+      "k": 5,
+      "n_evaluated": 15,
+      "n_unresolved": 0,
+      "unresolved_questions": [],
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "mrr": 0.888888888888889,
+      "ndcg@5": 0.9174573004761943,
+      "latency_ms_p50": 1.9528429999979835,
+      "latency_ms_p95": 2.0870890000139752
+    },
+    {
+      "mode": "sparse",
+      "k": 5,
+      "n_evaluated": 15,
+      "n_unresolved": 0,
+      "unresolved_questions": [],
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "mrr": 1.0,
+      "ndcg@5": 1.0,
+      "latency_ms_p50": 1.8011779999937971,
+      "latency_ms_p95": 2.1474429999841504
+    },
+    {
+      "mode": "hybrid",
+      "k": 5,
+      "n_evaluated": 15,
+      "n_unresolved": 0,
+      "unresolved_questions": [],
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "mrr": 1.0,
+      "ndcg@5": 1.0,
+      "latency_ms_p50": 2.628560000005109,
+      "latency_ms_p95": 2.818651000012551
+    },
+    {
+      "mode": "hybrid+mmr",
+      "k": 5,
+      "n_evaluated": 15,
+      "n_unresolved": 0,
+      "unresolved_questions": [],
+      "recall@5": 1.0,
+      "precision@5": 0.2,
+      "mrr": 0.8777777777777778,
+      "ndcg@5": 0.9087286502380972,
+      "latency_ms_p50": 3.2489590000182034,
+      "latency_ms_p95": 3.381586000017478
+    }
+  ]
+}

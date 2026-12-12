@@ -1,0 +1,145 @@
+{
+ "seed": 42,
+ "n_train": 382,
+ "n_test": 96,
+ "feature_set": "engagement_absence_context",
+ "selected_model": "logreg",
+ "best_params": {
+  "clf__C": 1
+ },
+ "inner_cv_macro_f1": 0.7448,
+ "test": {
+  "accuracy": 0.6979,
+  "balanced_accuracy": 0.7162,
+  "macro_f1": 0.708,
+  "off_by_two_rate (L<->H)": 0.0
+ },
+ "test_report": {
+  "L": {
+   "precision": 0.75,
+   "recall": 0.84,
+   "f1-score": 0.7924528301886793,
+   "support": 25.0
+  },
+  "M": {
+   "precision": 0.6666666666666666,
+   "recall": 0.6190476190476191,
+   "f1-score": 0.6419753086419753,
+   "support": 42.0
+  },
+  "H": {
+   "precision": 0.6896551724137931,
+   "recall": 0.6896551724137931,
+   "f1-score": 0.6896551724137931,
+   "support": 29.0
+  },
+  "accuracy": 0.6979166666666666,
+  "macro avg": {
+   "precision": 0.7021072796934865,
+   "recall": 0.7162342638204707,
+   "f1-score": 0.7080277704148159,
+   "support": 96.0
+  },
+  "weighted avg": {
+   "precision": 0.6953125,
+   "recall": 0.6979166666666666,
+   "f1-score": 0.6955654553924994,
+   "support": 96.0
+  }
+ },
+ "test_confusion_matrix_LMH": [
+  [
+   21,
+   4,
+   0
+  ],
+  [
+   7,
+   26,
+   9
+  ],
+  [
+   0,
+   9,
+   20
+  ]
+ ],
+ "test_majority_baseline": {
+  "accuracy": 0.4375,
+  "balanced_accuracy": 0.3333,
+  "macro_f1": 0.2029,
+  "off_by_two_rate (L<->H)": 0.0
+ },
+ "test_ci95": {
+  "accuracy": [
+   0.604,
+   0.781
+  ],
+  "macro_f1": [
+   0.615,
+   0.791
+  ]
+ },
+ "demographic_audit": {
+  "model": "logreg",
+  "cv_macro_f1_production": 0.735,
+  "cv_macro_f1_with_demographics": 0.7551
+ },
+ "cv_sanity": {
+  "engagement/logreg": 0.6394,
+  "engagement_absence/logreg": 0.7399,
+  "engagement_absence_context/logreg": 0.735,
+  "plus_parent/logreg": 0.7787,
+  "audit_all_incl_demographics/logreg": 0.7551
+ },
+ "permutation_importance": [
+  {
+   "feature": "absence_band",
+   "mean_drop_macro_f1": 0.1451,
+   "sd": 0.0413
+  },
+  {
+   "feature": "raised_hands",
+   "mean_drop_macro_f1": 0.1013,
+   "sd": 0.042
+  },
+  {
+   "feature": "visited_resources",
+   "mean_drop_macro_f1": 0.0886,
+   "sd": 0.0297
+  },
+  {
+   "feature": "announcements_viewed",
+   "mean_drop_macro_f1": 0.0741,
+   "sd": 0.0364
+  },
+  {
+   "feature": "discussion_participation",
+   "mean_drop_macro_f1": 0.024,
+   "sd": 0.0255
+  },
+  {
+   "feature": "course",
+   "mean_drop_macro_f1": 0.0124,
+   "sd": 0.0271
+  },
+  {
+   "feature": "semester",
+   "mean_drop_macro_f1": 0.0097,
+   "sd": 0.0088
+  },
+  {
+   "feature": "stage",
+   "mean_drop_macro_f1": -0.0072,
+   "sd": 0.0129
+  }
+ ],
+ "error_rate_by_gender": {
+  "F": 0.341,
+  "M": 0.273
+ },
+ "n_test_by_gender": {
+  "M": 55,
+  "F": 41
+ }
+}
