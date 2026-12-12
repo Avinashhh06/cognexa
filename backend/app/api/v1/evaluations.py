@@ -24,6 +24,10 @@ class EvaluationFeedbackResponse(ResponseModel):
 class EvaluationResponse(ResponseModel):
     id: uuid.UUID
     submission_id: uuid.UUID
+    assignment_id: uuid.UUID | None = None
+    assignment_title: str | None = None
+    submitted_at: datetime | None = None
+    submission_status: str | None = None
     score: float
     max_score: float
     evaluator: str

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, ErrorBanner, Input, Label } from "@/components/ui/primitives";
-import type { Curriculum, StudyPlan } from "@/types/api";
+import type { Curriculum, StudyPlan, StudyPlanItem } from "@/types/api";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
@@ -45,8 +45,20 @@ export function StudentPlannerPage() {
 
   const statusMut = useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) =>
-      apiRequest(`/study-plans/items/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["active-study-plan"] }),
+      apiRequest<StudyPlanItem>(`/study-plans/items/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+    onSuccess: (updated) => {
+      qc.setQueryData<StudyPlan | null>(["active-study-plan"], (prev) =>
+        prev
+          ? {
+              ...prev,
+              items: prev.items.map((item) =>
+                item.id === updated.id ? { ...item, status: updated.status } : item
+              ),
+            }
+          : prev
+      );
+      void qc.invalidateQueries({ queryKey: ["active-study-plan"] });
+    },
   });
 
   const toggleDay = (day: string) => {
@@ -160,7 +172,12 @@ export function StudentPlannerPage() {
                     <div className="flex items-center gap-2">
                       <Badge tone={item.status === "done" ? "emerald" : item.status === "in_progress" ? "blue" : "slate"}>{item.status}</Badge>
                       {item.status !== "done" && (
-                        <Button size="sm" variant="outline" onClick={() => statusMut.mutate({ id: item.id, status: "done" })}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={statusMut.isPending && statusMut.variables?.id === item.id}
+                          onClick={() => statusMut.mutate({ id: item.id, status: "done" })}
+                        >
                           Mark Done
                         </Button>
                       )}

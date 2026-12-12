@@ -102,6 +102,10 @@ export interface EvaluationFeedback {
 export interface Evaluation {
   id: string;
   submission_id: string;
+  assignment_id?: string | null;
+  assignment_title?: string | null;
+  submitted_at?: string | null;
+  submission_status?: string | null;
   score: number;
   max_score: number;
   evaluator: string;

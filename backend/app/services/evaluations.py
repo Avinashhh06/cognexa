@@ -38,6 +38,14 @@ _DIFF_TO_EVIDENCE = {
 }
 
 
+def _attach_submission_metadata(ev: Evaluation, sub: Submission, asgn: Assignment) -> Evaluation:
+    ev.assignment_id = asgn.id  # type: ignore[attr-defined]
+    ev.assignment_title = asgn.title  # type: ignore[attr-defined]
+    ev.submitted_at = sub.submitted_at  # type: ignore[attr-defined]
+    ev.submission_status = sub.status  # type: ignore[attr-defined]
+    return ev
+
+
 def _run_async(coro):
     try:
         asyncio.get_running_loop()
@@ -186,15 +194,17 @@ class EvaluationService:
 
         db.flush()
         db.refresh(ev)
-        return ev
+        return _attach_submission_metadata(ev, sub, asgn)
 
     @staticmethod
     def list_my_results(db: Session, user: User) -> list[Evaluation]:
         stmt = (
-            select(Evaluation)
+            select(Evaluation, Submission, Assignment)
             .join(Submission, Evaluation.submission_id == Submission.id)
+            .join(Assignment, Submission.assignment_id == Assignment.id)
             .options(selectinload(Evaluation.feedback))
             .where(Submission.student_id == user.id)
             .order_by(Evaluation.created_at.desc())
         )
-        return list(db.scalars(stmt).all())
+        rows = db.execute(stmt).all()
+        return [_attach_submission_metadata(ev, sub, asgn) for ev, sub, asgn in rows]

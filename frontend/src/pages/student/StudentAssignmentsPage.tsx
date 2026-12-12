@@ -158,10 +158,23 @@ export function StudentAssignmentsPage() {
                 <div className="space-y-3">
                   {results.map((ev) => (
                     <div key={ev.id} className="rounded-lg border border-slate-200 p-3.5">
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm font-semibold text-slate-900">{ev.score} / {ev.max_score} pts</p>
-                        <Badge tone="emerald">{ev.evaluator}</Badge>
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-semibold text-slate-900">
+                            {ev.assignment_title || "Untitled Assessment"}
+                          </p>
+                          <p className="mt-0.5 text-xs font-medium text-slate-700">
+                            {ev.score} / {ev.max_score} pts
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <Badge tone="blue">{ev.submission_status || "evaluated"}</Badge>
+                          <Badge tone="emerald">{ev.evaluator}</Badge>
+                        </div>
                       </div>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Submitted: {ev.submitted_at ? new Date(ev.submitted_at).toLocaleString() : "Date unavailable"}
+                      </p>
                       {ev.summary && <p className="mt-1 text-xs text-slate-600">{ev.summary}</p>}
                     </div>
                   ))}
