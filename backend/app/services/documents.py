@@ -26,10 +26,10 @@ from app.models import (
     Subject,
     User,
 )
-from app.rag.config import EmbeddingConfig, RagConfig
+from app.rag.config import EmbeddingConfig, RagConfig, RetrievalConfig
 from app.rag.models import DocumentMetadata, GroundedContext, IngestionResult, RetrievalQuery
 from app.rag.service import RagService
-from app.rag.store.qdrant_store import QdrantIndex
+from app.rag.store import InMemoryVectorStore, MilvusIndex, QdrantIndex, VectorStore, create_milvus_client
 from app.security.deps import has_role
 from app.services.inference import get_gateway
 from app.services.inference.adapters import RagInferenceAdapter
@@ -132,15 +132,25 @@ def get_rag_service(*, force_in_memory: bool | None = None) -> RagService:
         return _rag_service_singleton
 
     s = get_settings()
+    backend = s.vector_store_backend.lower()
+    sparse_strategy = "none" if s.rag_sparse_strategy.lower() == "none" else "hashed_ip"
     use_mem = force_in_memory if force_in_memory is not None else (s.qdrant_in_memory or s.environment == "test")
-    if use_mem:
-        client = QdrantClient(":memory:")
-    else:
-        client = QdrantClient(url=s.qdrant_url, api_key=s.qdrant_api_key or None)
-
     emb_cfg = EmbeddingConfig(model=s.openai_embedding_model, dimension=s.rag_embedding_dimension)
-    cfg = RagConfig(embedding=emb_cfg)
-    index = QdrantIndex(client=client, embedding=emb_cfg)
+    cfg = RagConfig(embedding=emb_cfg, retrieval=RetrievalConfig(sparse_strategy=sparse_strategy))
+
+    index: VectorStore
+    if backend == "memory":
+        index = InMemoryVectorStore(emb_cfg)
+    elif backend == "milvus" and not use_mem:
+        m_client = create_milvus_client(uri=s.milvus_uri, token=s.milvus_token)
+        index = MilvusIndex(client=m_client, embedding=emb_cfg, sparse_strategy=sparse_strategy)
+    else:
+        if use_mem:
+            client = QdrantClient(":memory:")
+        else:
+            client = QdrantClient(url=s.qdrant_url, api_key=s.qdrant_api_key or None)
+        index = QdrantIndex(client=client, embedding=emb_cfg)
+
     gateway = RagInferenceAdapter(get_gateway())
     repo = SqlDocumentRepository()
     svc = RagService(gateway=gateway, store=index, repo=repo, config=cfg)

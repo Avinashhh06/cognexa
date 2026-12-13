@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: str = ""
     qdrant_in_memory: bool = False
+    vector_store_backend: str = "qdrant"  # qdrant | milvus | memory
+    milvus_uri: str = ""
+    milvus_token: str = ""
+    rag_sparse_strategy: str = "hashed_ip"  # hashed_ip | none
 
     upload_dir: str = "./data/uploads"
     max_upload_bytes: int = 25 * 1024 * 1024

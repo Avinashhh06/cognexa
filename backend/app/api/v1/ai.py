@@ -186,8 +186,8 @@ async def ai_generate_curriculum(body: CurriculumGenerationRequest, user: Curren
         requested_by=user.id,
         input_payload=body.model_dump(mode="json"),
     )
-    rag_client = RagServiceClientAdapter(get_rag_service(), tenant_id=_tenant_for_user(db, user))
     try:
+        rag_client = RagServiceClientAdapter(get_rag_service(), tenant_id=_tenant_for_user(db, user))
         state = await run_curriculum_generation(body, gateway=get_gateway(), rag_client=rag_client)
         if state.get("status") != "draft_ready":
             raise AppError("Generated curriculum failed validation.", details=state.get("validation_errors"))
@@ -221,8 +221,8 @@ async def ai_generate_assignment(body: AssignmentGenerationRequest, user: Curren
         requested_by=user.id,
         input_payload=body.model_dump(mode="json"),
     )
-    rag_client = RagServiceClientAdapter(get_rag_service(), tenant_id=_tenant_for_user(db, user))
     try:
+        rag_client = RagServiceClientAdapter(get_rag_service(), tenant_id=_tenant_for_user(db, user))
         state = await run_assignment_generation(body, gateway=get_gateway(), rag_client=rag_client)
         if state.get("status") != "draft_ready":
             raise AppError("Generated assignment failed validation.", details=state.get("validation_errors"))
@@ -311,9 +311,9 @@ async def send_tutor_message(session_id: uuid.UUID, body: TutorMessageRequest, u
         requested_by=user.id,
         input_payload=body.model_dump(mode="json"),
     )
-    rag_client = RagServiceClientAdapter(get_rag_service(), tenant_id=_tenant_for_user(db, user))
     doc_ids = [str(d) for d in body.document_ids] if body.document_ids else None
     try:
+        rag_client = RagServiceClientAdapter(get_rag_service(), tenant_id=_tenant_for_user(db, user))
         state = await run_ai_tutoring(
             question=body.question,
             gateway=get_gateway(),

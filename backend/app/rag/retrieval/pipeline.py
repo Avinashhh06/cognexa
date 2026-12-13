@@ -9,7 +9,7 @@ from ..config import RetrievalConfig
 from ..embedding import EmbeddingEngine
 from ..models import ChildChunk, RetrievalQuery, RetrievedChunk
 from ..sparse import SparseEncoder
-from ..store import QdrantIndex
+from ..store import VectorStore
 from .fusion import dedup, mmr, reciprocal_rank_fusion
 from .query import QueryPreprocessor
 
@@ -17,7 +17,7 @@ log = logging.getLogger("cognexa.rag.retrieval")
 
 
 class Retriever:
-    def __init__(self, store: QdrantIndex, engine: EmbeddingEngine, sparse: SparseEncoder | None = None,
+    def __init__(self, store: VectorStore, engine: EmbeddingEngine, sparse: SparseEncoder | None = None,
                  config: RetrievalConfig | None = None, preprocessor: QueryPreprocessor | None = None) -> None:
         self.store, self.engine = store, engine
         self.sparse = sparse or SparseEncoder()

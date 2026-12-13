@@ -23,7 +23,7 @@ from .retrieval.query import QueryPreprocessor
 from .retrieval.rerank import Reranker
 from .retrieval.rerank import rerank as _rerank
 from .sparse import SparseEncoder
-from .store import QdrantIndex
+from .store import VectorStore
 from .tokens import TokenCounter, count_tokens
 
 log = logging.getLogger("cognexa.rag.service")
@@ -43,7 +43,7 @@ class InMemoryDocumentRepository:
 
 
 class RagService:
-    def __init__(self, gateway: InferenceGateway, store: QdrantIndex, repo: DocumentRepository | None = None,
+    def __init__(self, gateway: InferenceGateway, store: VectorStore, repo: DocumentRepository | None = None,
                  reranker: Reranker | None = None, config: RagConfig | None = None, cache: EmbeddingCache | None = None,
                  preprocessor: QueryPreprocessor | None = None, token_counter: TokenCounter = count_tokens) -> None:
         self.cfg = config or RagConfig()

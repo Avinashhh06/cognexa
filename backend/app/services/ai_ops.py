@@ -77,6 +77,7 @@ class AgentRunService:
         run.error = error[:2000]
         run.finished_at = datetime.now(timezone.utc)
         db.flush()
+        db.commit()  # persist failed status despite raised error
         return run
 
     @staticmethod

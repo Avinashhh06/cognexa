@@ -42,6 +42,7 @@ class RetrievalConfig(BaseModel):
     context_token_budget: int = 3000
     min_evidence_score: float = 0.0
     dedup_jaccard: float = 0.85
+    sparse_strategy: Literal["hashed_ip", "none"] = "hashed_ip"
 
 
 class RagConfig(BaseModel):
