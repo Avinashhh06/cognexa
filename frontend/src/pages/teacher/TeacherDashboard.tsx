@@ -4,7 +4,7 @@ import { Check, Eye, FileUp, Pencil, Sparkles, X } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import { CurriculumEditor } from "@/components/teacher/CurriculumEditor";
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, EmptyState, ErrorBanner, Input, Label, Skeleton } from "@/components/ui/primitives";
-import type { AgentRun, Assignment, Curriculum, KnowledgeDocument, Subject } from "@/types/api";
+import type { AgentRun, Assignment, Curriculum, KnowledgeDocument, ModuleSummaryResponse, Subject } from "@/types/api";
 
 export function TeacherDashboard() {
   const qc = useQueryClient();
@@ -16,6 +16,7 @@ export function TeacherDashboard() {
   const [selectedCurriculumId, setSelectedCurriculumId] = useState<string | null>(null);
   const [isEditingCurriculum, setIsEditingCurriculum] = useState(false);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [chapterSummaryStatus, setChapterSummaryStatus] = useState<Record<string, string>>({});
   const [err, setErr] = useState<string | null>(null);
 
   const { data: subjects = [] } = useQuery({ queryKey: ["subjects"], queryFn: () => apiRequest<Subject[]>("/subjects") });
@@ -104,6 +105,49 @@ export function TeacherDashboard() {
     mutationFn: ({ id, decision }: { id: string; decision: "approved" | "rejected" }) =>
       apiRequest(`/assignments/${id}/review`, { method: "POST", body: JSON.stringify({ decision }) }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["assignments"] }),
+  });
+
+  const summarizeChapterMut = useMutation({
+    mutationFn: ({ curriculumId, chapterId, force }: { curriculumId: string; chapterId: string; force: boolean }) =>
+      apiRequest<ModuleSummaryResponse>(`/curricula/${curriculumId}/chapters/${chapterId}/summarize`, {
+        method: "POST",
+        body: JSON.stringify({ force }),
+      }),
+    onSuccess: (res, vars) => {
+      if (res.status === "success" && res.summary) {
+        setChapterSummaryStatus((prev) => {
+          const next = { ...prev };
+          delete next[vars.chapterId];
+          return next;
+        });
+        qc.setQueryData<Curriculum | undefined>(["curriculum", vars.curriculumId], (prev) =>
+          prev
+            ? {
+                ...prev,
+                chapters: (prev.chapters || []).map((c) =>
+                  c.id === vars.chapterId ? { ...c, summary: res.summary } : c
+                ),
+              }
+            : prev
+        );
+        void qc.invalidateQueries({ queryKey: ["curricula"] });
+      } else {
+        setChapterSummaryStatus((prev) => ({
+          ...prev,
+          [vars.chapterId]:
+            res.reason ||
+            (res.status === "insufficient_context"
+              ? "Not enough module content or PDF context to generate a reliable summary."
+              : "Failed to generate module summary."),
+        }));
+      }
+    },
+    onError: (e, vars) => {
+      setChapterSummaryStatus((prev) => ({
+        ...prev,
+        [vars.chapterId]: e instanceof Error ? e.message : "Failed to generate module summary.",
+      }));
+    },
   });
 
   const uploadMut = useMutation({
@@ -370,12 +414,45 @@ export function TeacherDashboard() {
                   <div className="space-y-4">
                     {selectedCurriculum.chapters.map((ch) => (
                       <div key={ch.id} className="rounded-lg border border-slate-200 p-4 space-y-3">
-                        <div>
-                          <h4 className="text-sm font-semibold text-slate-900">
-                            Chapter {ch.position}: {ch.title}
-                          </h4>
-                          {ch.summary && <p className="mt-1 text-xs text-slate-600">{ch.summary}</p>}
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="flex-1">
+                            <h4 className="text-sm font-semibold text-slate-900">
+                              Chapter {ch.position}: {ch.title}
+                            </h4>
+                            {ch.summary ? (
+                              <p className="mt-1 text-xs text-slate-600">{ch.summary}</p>
+                            ) : (
+                              <p className="mt-1 text-xs italic text-slate-400">No module summary yet.</p>
+                            )}
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={
+                              summarizeChapterMut.isPending &&
+                              summarizeChapterMut.variables?.chapterId === ch.id
+                            }
+                            onClick={() =>
+                              summarizeChapterMut.mutate({
+                                curriculumId: selectedCurriculum.id,
+                                chapterId: ch.id,
+                                force: Boolean(ch.summary),
+                              })
+                            }
+                          >
+                            {summarizeChapterMut.isPending &&
+                            summarizeChapterMut.variables?.chapterId === ch.id
+                              ? "Summarizing..."
+                              : ch.summary
+                                ? "Regenerate Summary"
+                                : "Generate Summary"}
+                          </Button>
                         </div>
+                        {chapterSummaryStatus[ch.id] && (
+                          <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-200">
+                            {chapterSummaryStatus[ch.id]}
+                          </p>
+                        )}
                         {ch.topics.length === 0 ? (
                           <p className="text-xs text-slate-500">No topics in this chapter.</p>
                         ) : (

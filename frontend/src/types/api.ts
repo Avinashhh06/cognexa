@@ -55,6 +55,24 @@ export interface Curriculum {
   created_at: string;
 }
 
+export interface ModuleSummaryResponse {
+  module_id: string;
+  summary: string | null;
+  status: "success" | "insufficient_context" | "failed";
+  source: string;
+  citations: {
+    source_name: string;
+    document_id: string;
+    chunk_id: string;
+    excerpt: string;
+    page_number?: number | null;
+    slide_number?: number | null;
+    sheet_name?: number | null;
+    section_heading?: string | null;
+  }[];
+  reason?: string | null;
+}
+
 export interface QuestionOption {
   id: string;
   text: string;

@@ -133,6 +133,17 @@ def _build_mock_model(schema: type[T], prompt_text: str) -> T:
             }
         )
 
+    if name == "ModuleSummaryLLMOutput":
+        return schema.model_validate(
+            {
+                "summary": (
+                    "This module introduces core foundational concepts and explains how they connect to practical problem solving. "
+                    "Learners review key definitions, structured examples, and essential evaluation techniques."
+                ),
+                "sufficient_context": True,
+            }
+        )
+
     if name == "ElaborationPayload":
         return schema.model_validate({"elaborations": {}})
 

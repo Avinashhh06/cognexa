@@ -79,3 +79,28 @@ class CurriculumResponse(ResponseModel):
     version_number: int | None = None
     chapters: list[ChapterResponse] = []
     created_at: datetime
+
+
+class ModuleSummarizeRequest(RequestModel):
+    document_ids: list[uuid.UUID] | None = None
+    force: bool = False
+
+
+class ModuleSummaryCitationResponse(ResponseModel):
+    source_name: str
+    document_id: str
+    chunk_id: str
+    excerpt: str
+    page_number: int | None = None
+    slide_number: int | None = None
+    sheet_name: str | None = None
+    section_heading: str | None = None
+
+
+class ModuleSummaryResponse(ResponseModel):
+    module_id: str
+    summary: str | None = None
+    status: str
+    source: str = "none"
+    citations: list[ModuleSummaryCitationResponse] = []
+    reason: str | None = None
